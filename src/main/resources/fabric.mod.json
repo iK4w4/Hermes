@@ -1,0 +1,50 @@
+{
+	"schemaVersion": 1,
+	"id": "hermes",
+	"version": "${version}",
+	"name": "Hermes",
+	"description": "HERMES — your sky, in your hand.\n\nChange the time of day on your screen only.\nArrow keys move time. Middle mouse opens the wheel.\nThe server never changes. Nobody else sees it.\n\nBy iK4w4",
+	"authors": [
+		"iK4w4"
+	],
+	"contact": {
+		"homepage": "https://github.com/iK4w4",
+		"sources": "https://github.com/iK4w4"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/hermes/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.ik4w4.hermes.HermesMod"
+		],
+		"modmenu": [
+			"com.ik4w4.hermes.HermesModMenu"
+		]
+	},
+	"suggests": {
+		"modmenu": "*"
+	},
+	"mixins": [
+		{
+			"config": "hermes.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"custom": {
+		"modmenu": {
+			"links": {
+				"hermes.modmenu.youtube": "https://www.youtube.com/@iK4w4",
+				"hermes.modmenu.modrinth": "https://modrinth.com/user/iK4w4",
+				"hermes.modmenu.telegram": "https://t.me/iK4w4",
+				"hermes.modmenu.contact": "https://t.me/AskKawaBot"
+			}
+		}
+	}
+}
