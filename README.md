@@ -1,5 +1,7 @@
 # Hermes
 
+<p align="center"><img src="src/main/resources/assets/hermes/icon.png" width="160" alt="Hermes icon"></p>
+
 [![YouTube](https://img.shields.io/badge/YouTube-@iK4w4-red?logo=youtube&logoColor=white)](https://www.youtube.com/@iK4w4)
 [![Telegram](https://img.shields.io/badge/Telegram-@iK4w4-blue?logo=telegram&logoColor=white)](https://t.me/iK4w4)
 [![Modrinth](https://img.shields.io/badge/Modrinth-iK4w4-green?logo=modrinth&logoColor=white)](https://modrinth.com/user/iK4w4)
