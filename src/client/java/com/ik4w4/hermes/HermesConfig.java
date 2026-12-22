@@ -196,34 +196,11 @@ public final class HermesConfig {
 	}
 
 	private static double readDouble(String json, String key, double fallback) {
-		String raw = readRaw(json, key);
-		if (raw == null) {
-			return fallback;
-		}
-		try {
-			double value = Double.parseDouble(raw);
-			// parseDouble accepts the literals NaN and Infinity, and
-			// clamp() propagates NaN straight through — a hand-edited
-			// "spoolUpSeconds": NaN would poison the scrub math and
-			// be written back on every save.
-			return Double.isFinite(value) ? value : fallback;
-		} catch (NumberFormatException e) {
-			return fallback;
-		}
+		return HermesConfigParser.readDouble(json, key, fallback);
 	}
 
 	private static boolean readBoolean(String json, String key, boolean fallback) {
-		String raw = readRaw(json, key);
-		if (raw == null) {
-			return fallback;
-		}
-		if ("true".equals(raw)) {
-			return true;
-		}
-		if ("false".equals(raw)) {
-			return false;
-		}
-		return fallback;
+		return HermesConfigParser.readBoolean(json, key, fallback);
 	}
 
 
@@ -258,86 +235,7 @@ public final class HermesConfig {
 
 	/** Value text after "key": up to the next comma or closing brace. */
 	private static String readRaw(String json, String key) {
-		// One pass over the text, tracking string state and brace
-		// depth, so a key mentioned inside a string value or a
-		// nested object can never shadow the real one. (The old
-		// indexOf search took the first textual match anywhere in
-		// the file.) With duplicate keys the LAST top-level one
-		// wins — the convention of every standard JSON parser, so
-		// a file round-tripped through another tool behaves alike.
-		String needle = "\"" + key + "\"";
-		String found = null;
-		int depth = 0;
-		boolean inString = false;
-		boolean escaped = false;
-		int n = json.length();
-		for (int i = 0; i < n; i++) {
-			char c = json.charAt(i);
-			if (inString) {
-				if (escaped) {
-					escaped = false;
-				} else if (c == '\\') {
-					escaped = true;
-				} else if (c == '"') {
-					inString = false;
-				}
-				continue;
-			}
-			if (c == '"') {
-				if (depth == 1 && json.startsWith(needle, i)) {
-					int colon = i + needle.length();
-					while (colon < n && Character.isWhitespace(json.charAt(colon))) {
-						colon++;
-					}
-					if (colon < n && json.charAt(colon) == ':') {
-						int start = colon + 1;
-						while (start < n && Character.isWhitespace(json.charAt(start))) {
-							start++;
-						}
-						int end = start;
-						if (start < n && json.charAt(start) == '"') {
-							// A quoted value: it ends at its closing
-							// quote, commas inside it included.
-							end = start + 1;
-							boolean valueEscaped = false;
-							while (end < n) {
-								char vc = json.charAt(end);
-								if (valueEscaped) {
-									valueEscaped = false;
-								} else if (vc == '\\') {
-									valueEscaped = true;
-								} else if (vc == '"') {
-									end++;
-									break;
-								}
-								end++;
-							}
-						} else {
-							while (end < n && json.charAt(end) != ',' && json.charAt(end) != '}') {
-								end++;
-							}
-						}
-						String raw = json.substring(start, Math.min(end, n)).trim();
-						if (!raw.isEmpty()) {
-							found = raw;
-						}
-						i = end - 1; // resume scanning after the value
-						continue;
-					}
-				}
-				inString = true;
-				continue;
-			}
-			if (c == '{') {
-				depth++;
-			} else if (c == '}') {
-				depth--;
-			}
-		}
-		if (found != null && found.startsWith("\"") && found.endsWith("\"") && found.length() >= 2) {
-			found = found.substring(1, found.length() - 1);
-		}
-		return found;
+		return HermesConfigParser.readRaw(json, key);
 	}
 
 	/** The settings screen offers scrub speeds as a fixed preset list;

@@ -4,11 +4,13 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 
 /**
- * /hermes — one command, one job: open the settings screen.
- * A mod-registered command, so it works in singleplayer and on any server;
- * it is never sent to a server.
+ * /hermes — opens the settings screen, and carries the two actions whose keys
+ * ship unbound (freeze, resync) so they are reachable without visiting
+ * Controls first. A mod-registered command, so it works in singleplayer and on
+ * any server; it is never sent to a server.
  */
 public final class HermesCommand {
 	private HermesCommand() {
@@ -17,8 +19,25 @@ public final class HermesCommand {
 	public static void register() {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
 			dispatcher.register(ClientCommands.literal("hermes")
-					.executes(ctx -> openSettings(ctx.getSource())));
+					.executes(ctx -> openSettings(ctx.getSource()))
+					.then(ClientCommands.literal("freeze")
+							.executes(ctx -> toggleFreeze(ctx.getSource())))
+					.then(ClientCommands.literal("resync")
+							.executes(ctx -> resync(ctx.getSource()))));
 		});
+	}
+
+	private static int toggleFreeze(FabricClientCommandSource source) {
+		boolean nowFrozen = HermesMod.CLOCK.toggleFrozen();
+		source.sendFeedback(Component.translatable(
+				nowFrozen ? "hermes.command.frozen" : "hermes.command.flowing"));
+		return 1;
+	}
+
+	private static int resync(FabricClientCommandSource source) {
+		HermesMod.CLOCK.requestResync();
+		source.sendFeedback(Component.translatable("hermes.command.resync"));
+		return 1;
 	}
 
 	private static int openSettings(FabricClientCommandSource source) {

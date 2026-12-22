@@ -84,13 +84,11 @@ public final class HermesScrubSound {
 	/** Pitch for a tick: direction sets the base (forward higher),
 	 * speed adds up to 0.35 on top. Clamped to the sound engine's range. */
 	static float pitchFor(int dir, double scrubSpeed, double maxSpeed) {
-		double base = dir >= 0 ? 1.0 : 0.82;
-		double speedFactor = 0.35 * Math.min(1.0, Math.abs(scrubSpeed - HermesClock.TICKS_PER_SECOND) / Math.max(1.0, maxSpeed)); // divisor guarded locally; the result is clamped below, and every input is finite-filtered at config load
-		return (float) Math.min(2.0, Math.max(0.5, base + speedFactor));
+		return HermesClockMath.pitchFor(dir, scrubSpeed, maxSpeed);
 	}
 
 	static long boundaryFor(double visualTime, double spacing) {
-		return (long) Math.floor(visualTime / Math.max(1.0, spacing)); // local guard, as in pitchFor
+		return HermesClockMath.boundaryFor(visualTime, spacing);
 	}
 
 	private static void play(Minecraft client, float pitch, float volume) {

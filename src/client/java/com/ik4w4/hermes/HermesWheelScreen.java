@@ -1,6 +1,5 @@
 package com.ik4w4.hermes;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -77,10 +76,9 @@ public class HermesWheelScreen extends Screen {
 	private static final int TEXT = 0xFFE8EAF0;
 	private static final int TEXT_DISABLED = 0xFF606060;
 
-	/** The Real pill's size and its gap below the wheel. */
-	private static final int PILL_W = 116;
-	private static final int PILL_H = 20;
-	private static final int PILL_GAP = 14;
+	/** The Real pill's size (the gap below the wheel lives in the geometry). */
+	private static final int PILL_W = HermesWheelGeometry.PILL_W;
+	private static final int PILL_H = HermesWheelGeometry.PILL_H;
 
 	/**
 	 * A release within this long of the wheel opening AND with no
@@ -93,16 +91,16 @@ public class HermesWheelScreen extends Screen {
 	 */
 	private static final long CONFIRM_GRACE_MS = 250;
 
-	private static final int NONE = -2; // no selection (time not allowed here)
-	private static final int DEAD = -1; // the centre: cancel, no preview
-	private static final int REAL = 4; // the pill below the wheel
+	private static final int NONE = HermesWheelGeometry.NONE; // no selection (time not allowed here)
+	private static final int DEAD = HermesWheelGeometry.DEAD; // the centre: cancel, no preview
+	private static final int REAL = HermesWheelGeometry.REAL; // the pill below the wheel
 
 	/** A time preset: where it sits (the sun's path), what it sets. */
 	public enum Segment {
-		SUNSET(0.0, "hermes.wheel.sunset", 12000, 0xFFFF7A1A),
-		MIDNIGHT(90.0, "hermes.wheel.midnight", 18000, 0xFF9BB8E8),
-		SUNRISE(180.0, "hermes.wheel.sunrise", 0, 0xFFFFB84D),
-		NOON(270.0, "hermes.wheel.noon", 6000, 0xFFFFD24D);
+		SUNSET(HermesWheelGeometry.SEGMENT_ANGLES[0], "hermes.wheel.sunset", 12000, 0xFFFF7A1A),
+		MIDNIGHT(HermesWheelGeometry.SEGMENT_ANGLES[1], "hermes.wheel.midnight", 18000, 0xFF9BB8E8),
+		SUNRISE(HermesWheelGeometry.SEGMENT_ANGLES[2], "hermes.wheel.sunrise", 0, 0xFFFFB84D),
+		NOON(HermesWheelGeometry.SEGMENT_ANGLES[3], "hermes.wheel.noon", 6000, 0xFFFFD24D);
 
 		public final double angleDegrees; // screen coords: 0 = right, clockwise
 		/** Cached label: Component.translatable() per frame was an allocation in the render hook. */
@@ -304,7 +302,7 @@ public class HermesWheelScreen extends Screen {
 		// render stall right at open), settle at the centre: the
 		// dead zone, which cancels and changes nothing.
 		if (!this.mouseSeen) {
-			Layout layout = layout();
+			HermesWheelGeometry.Layout layout = layout();
 			x = layout.cx();
 			y = layout.cy();
 		}
@@ -318,7 +316,10 @@ public class HermesWheelScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (event.key() == InputConstants.KEY_ESCAPE || event.keycode() == InputConstants.KEY_ESCAPE) {
+		// isEscape() compares the SDL scancode (41). The old check also
+		// compared keycode() to 41, which is the ASCII of ')' — pressing
+		// that key cancelled the wheel.
+		if (event.isEscape()) {
 			cancel();
 			return true;
 		}
@@ -367,40 +368,22 @@ public class HermesWheelScreen extends Screen {
 	// -- selection ------------------------------------------------------------
 
 	/**
-	 * The wheel's geometry for a given open-animation scale — the
-	 * ONE source both the drawing and the hit test read, so they
-	 * cannot disagree. The whole composition (wheel + gap + pill)
-	 * is centred as a unit, and the radius shrinks to fit when the
-	 * screen is too small: unclamped, at small GUI heights the
-	 * wheel ran off the top and bottom and the Real pill landed
+	 * The wheel's geometry for the current screen size — the ONE source both the
+	 * drawing and the hit test read, so they cannot disagree. The whole
+	 * composition (wheel + gap + pill) is centred as a unit, and the radius
+	 * shrinks to fit when the screen is too small: unclamped, at small GUI
+	 * heights the wheel ran off the top and bottom and the Real pill landed
 	 * below the screen entirely, drawn and hit-tested off-screen.
 	 */
-	private record Layout(int cx, int cy, double outer, double inner) {
-	}
-
-	private Layout layout() {
+	private HermesWheelGeometry.Layout layout() {
 		HermesConfig config = HermesConfig.get();
-		double outerWanted = Math.max(1.0, config.wheelOuterRadius);
-		double availH = this.height - (PILL_GAP + PILL_H + 8);
-		double outer = Math.min(outerWanted,
-				Math.min(this.width / 2.0 - 4.0, availH / 2.0));
-		outer = Math.max(24.0, outer);
-		double inner = config.wheelInnerRadius * (outer / outerWanted);
-		// The two radii are clamped independently in config, so a
-		// legal pair (wheel 40, centre 48) would put the centre
-		// OUTSIDE the rim: the segment annulus vanishes, nothing
-		// can ever be selected, and the labels/highlight invert.
-		// The centre always leaves a usable segment band.
-		inner = Math.min(inner, Math.max(8.0, outer - 12.0));
-		double totalH = 2.0 * outer + PILL_GAP + PILL_H;
-		int cx = this.width / 2;
-		int cy = (int) Math.round((this.height - totalH) / 2.0 + outer);
-		return new Layout(cx, cy, outer, inner);
+		return HermesWheelGeometry.layout(
+				this.width, this.height, config.wheelOuterRadius, config.wheelInnerRadius);
 	}
 
 	/** The Real pill's top edge for the given layout. */
-	private static int pillTop(Layout layout) {
-		return layout.cy() + (int) Math.round(layout.outer()) + PILL_GAP;
+	private static int pillTop(HermesWheelGeometry.Layout layout) {
+		return HermesWheelGeometry.pillTop(layout);
 	}
 
 	/** Selection is DIRECTION, not position. The cursor starts
@@ -414,96 +397,23 @@ public class HermesWheelScreen extends Screen {
 	 * angle picks the nearest segment (sun-path positions), with
 	 * hysteresis so the boundary never flickers. */
 	private int segmentAt(double mouseX, double mouseY) {
-		if (!this.clock.timeAllowed()) {
-			return NONE;
-		}
-		HermesConfig config = HermesConfig.get();
-		Layout layout = layout();
-		int cx = layout.cx();
-		int cy = layout.cy();
-		double inner = layout.inner();
-		// The pill first — but ONLY the pill: its box, a small
-		// margin, and a short overshoot zone below it. An earlier
-		// build let the pill's column run to the bottom of the
-		// screen, and a down-left flick for Midnight that crossed
-		// the column confirmed Real instead — the one selection
-		// that erases a set sky. Below the overshoot zone the
-		// angle decides again, like everywhere else. The box is
-		// wider while Real is already selected (stickiness), so
-		// jitter on its edge cannot flicker the selection.
-		int top = pillTop(layout);
-		int pad = this.selected == REAL ? 10 : 6;
-		int below = this.selected == REAL ? PILL_H + 16 : PILL_H + 10;
-		if (mouseX >= cx - PILL_W / 2 - pad && mouseX < cx + PILL_W / 2 + pad
-				&& mouseY >= top - pad && mouseY < top + below) {
-			return REAL;
-		}
-		double dx = mouseX - cx;
-		double dy = mouseY - cy;
-		double dist = Math.hypot(dx, dy);
-		if (dist <= inner) {
-			return DEAD;
-		}
-		double angle = Math.toDegrees(Math.atan2(dy, dx));
-		if (angle < 0.0) {
-			angle += 360.0;
-		}
-		int candidate = (int) Math.round(angle / 90.0) % 4;
-		if (candidate == this.selected || this.selected < 0 || this.selected == REAL) {
-			return candidate;
-		}
-		// Hysteresis: only switch when the mouse is past the diagonal
-		// boundary between the current segment and the candidate by
-		// the configured margin.
-		double boundary = SEGMENTS[this.selected].angleDegrees + 45.0;
-		if (candidate == (this.selected + 3) % 4) {
-			boundary = SEGMENTS[this.selected].angleDegrees - 45.0;
-		}
-		double past = angularDistance(boundary, angle);
-		double dir = angularDelta(this.selected, candidate);
-		if (dir == 0.0) {
-			return candidate; // mouse teleported across the wheel: switch at once
-		}
-		if (dir > 0 && past >= config.wheelHysteresisDegrees && angleIsBeyond(angle, boundary, 1.0)) {
-			return candidate;
-		}
-		if (dir < 0 && past >= config.wheelHysteresisDegrees && angleIsBeyond(angle, boundary, -1.0)) {
-			return candidate;
-		}
-		return this.selected;
+		return HermesWheelGeometry.segmentAt(layout(), mouseX, mouseY, this.selected,
+				this.clock.timeAllowed(), HermesConfig.get().wheelHysteresisDegrees);
 	}
 
 	/** Smallest absolute angular distance between two angles, in degrees. */
 	private static double angularDistance(double a, double b) {
-		double d = (b - a) % 360.0;
-		if (d > 180.0) {
-			d -= 360.0;
-		} else if (d < -180.0) {
-			d += 360.0;
-		}
-		return Math.abs(d);
+		return HermesWheelGeometry.angularDistance(a, b);
 	}
 
 	/** +1 if candidate is the next segment clockwise from current, -1 if counter. */
 	private static double angularDelta(int current, int candidate) {
-		if (candidate == (current + 1) % 4) {
-			return 1.0;
-		}
-		if (candidate == (current + 3) % 4) {
-			return -1.0;
-		}
-		return 0.0; // jumped (mouse teleported): switch immediately
+		return HermesWheelGeometry.angularDelta(current, candidate);
 	}
 
 	/** True when angle lies past boundary in the given rotational direction. */
 	private static boolean angleIsBeyond(double angle, double boundary, double direction) {
-		double d = (angle - boundary) % 360.0;
-		if (d > 180.0) {
-			d -= 360.0;
-		} else if (d < -180.0) {
-			d += 360.0;
-		}
-		return direction > 0 ? d > 0.0 : d < 0.0;
+		return HermesWheelGeometry.angleIsBeyond(angle, boundary, direction);
 	}
 
 	// -- confirm / cancel ------------------------------------------------------
@@ -606,7 +516,7 @@ public class HermesWheelScreen extends Screen {
 		// geometry for the whole animation — the visible pill's top
 		// strip did not highlight, an invisible strip below it did.
 		// One geometry, one truth; the ease lives in the alpha.
-		Layout layout = layout();
+		HermesWheelGeometry.Layout layout = layout();
 		int cx = layout.cx();
 		int cy = layout.cy();
 		double outer = layout.outer();
@@ -687,13 +597,11 @@ public class HermesWheelScreen extends Screen {
 	 * frame, so the string is rebuilt only when it changes. */
 	private String currentTimeText() {
 		double visual = this.clock.visualTime();
-		// The key must match formatTime's arithmetic exactly
-		// (t/1000 = hour, (t%1000)*60/1000 = minute): a plain
-		// floor(visual * 0.06) key flips up to a tick BEFORE the
-		// displayed minute does and then lags it — the HUD's cache
-		// already learned this; this is the same computation.
-		long t = Math.floorMod((long) Math.floor(visual), 24000L);
-		long key = (t / 1000) * 60 + (t % 1000) * 60 / 1000;
+		// The key must match formatTime's arithmetic exactly (t/1000 = hour,
+		// (t%1000)*60/1000 = minute): a plain floor(visual * 0.06) key flips
+		// up to a tick BEFORE the displayed minute does and then lags it —
+		// the HUD's cache already learned this; this is the same computation.
+		long key = HermesClockMath.minuteKey(visual);
 		if (key != this.centreTimeKey) {
 			this.centreTimeKey = key;
 			this.centreTimeText = HermesClock.formatTime(visual);

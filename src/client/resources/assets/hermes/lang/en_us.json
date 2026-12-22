@@ -75,5 +75,8 @@
 	"hermes.modmenu.youtube": "YouTube",
 	"hermes.modmenu.modrinth": "Modrinth",
 	"hermes.modmenu.telegram": "Telegram",
-	"hermes.modmenu.contact": "Contact"
+	"hermes.modmenu.contact": "Contact",
+	"hermes.command.frozen": "Hermes: sky frozen",
+	"hermes.command.flowing": "Hermes: sky flowing",
+	"hermes.command.resync": "Hermes: handing the sky back to the server"
 }

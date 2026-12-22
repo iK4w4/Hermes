@@ -57,8 +57,7 @@ public final class HermesHud {
 		// Key must match formatTime's arithmetic exactly (t/1000 = hour,
 		// (t%1000)*60/1000 = minute) or the HUD lags a minute flip by up
 		// to a tick; a plain floor(visualTime*60/1000) key does NOT match.
-		long t = Math.floorMod((long) Math.floor(visualTime), 24000L);
-		long minute = (t / 1000) * 60 + (t % 1000) * 60 / 1000;
+		long minute = HermesClockMath.minuteKey(visualTime);
 		if (minute != cachedMinute) {
 			cachedMinute = minute;
 			cachedTime = HermesClock.formatTime(visualTime);

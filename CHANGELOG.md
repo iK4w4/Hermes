@@ -1,5 +1,29 @@
 # Changelog
 
+## What's different since 0.1.0
+
+### Added
+
+- `/hermes freeze` and `/hermes resync` commands, so the two actions whose keys ship unbound are reachable without visiting Controls first.
+- A plain-Java self-test suite (`src/test/java`) covering the clock arithmetic, the config parser, the wheel layout, the segment selection and the clock's ownership rules.
+
+### Changed
+
+- The clock arithmetic, the wheel geometry and the config parser now live in their own pure classes (`HermesClockMath`, `HermesWheelGeometry`, `HermesConfigParser`) with no Minecraft or file dependencies, so they can be unit tested and cannot drift apart from the drawing.
+- The wheel's segment angles are one table shared by the drawing and the hit test, so a drawn segment and a selectable segment can no longer disagree.
+- The HUD and the wheel share one minute-key calculation with `formatTime`, so the cached clock text flips on the same tick the displayed minute does.
+- The settings screen shrinks its two columns and its tabs to fit a narrow window instead of overflowing at a high GUI scale.
+- The README's icon reference now points at the icon that actually ships.
+
+### Fixed
+
+- The config parser truncated a nested object or array value at its first comma and left the brace-depth counter one short, so every top-level setting after a nested value was read at the wrong depth and silently ignored; nested values are now consumed whole, string- and escape-aware.
+- A scrub held through a screen change (the wheel, the settings screen, a disconnect) read as released because `Gui.setScreen` calls `KeyMapping.releaseAll()`; the scrub keys now read the physical key state, the same way the wheel key already did.
+- A scrub in flight when the world changed left the scrub direction set, so the next frame read the drop to zero as a real release and froze the new world's sky at real time.
+- Pressing `)` cancelled the sky wheel: the Esc check compared the GLFW keycode against the SDL scancode, and 41 is the ASCII code for `)`.
+- Dragging a settings slider applied its change twice, because the slider overrode `setValue` on top of the base class's own `applyValue` call.
+- The HUD clock used a locale-sensitive number format, so a locale with its own digits could render glyphs the game font cannot draw.
+
 ## 0.1.0 — first release
 
 **Hermes** — your sky, in your hand. A client-only time lens for

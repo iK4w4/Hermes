@@ -13,6 +13,16 @@ loom {
 	}
 }
 
+// The tests exercise the client source set too (the clock's ownership rules),
+// so the test compilation and runtime see the client output and its classpath
+// (the Minecraft jar and Fabric API).
+sourceSets {
+	test {
+		compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+		runtimeClasspath += sourceSets.client.output + sourceSets.client.runtimeClasspath
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -30,6 +40,30 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
+}
+
+// The tests are plain main() classes (no JUnit dependency, so a fresh clone
+// needs nothing extra). Gradle 9 fails a build when test sources exist but no
+// framework tests are discovered, so that check is turned off and the two
+// self-test mains are run as part of `check` instead.
+tasks.named('test') {
+	failOnNoDiscoveredTests = false
+}
+
+tasks.register('hermesSelfTest', JavaExec) {
+	dependsOn tasks.named('testClasses')
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.ik4w4.hermes.HermesSelfTest'
+}
+
+tasks.register('hermesClockStateTest', JavaExec) {
+	dependsOn tasks.named('testClasses')
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.ik4w4.hermes.HermesClockStateTest'
+}
+
+tasks.named('check') {
+	dependsOn tasks.named('hermesSelfTest'), tasks.named('hermesClockStateTest')
 }
 
 java {

@@ -71,9 +71,13 @@ public class HermesConfigScreen extends Screen {
 
 	@Override
 	protected void init() {
-		int colW = 150;
-		this.colW = colW;
+		// Two columns of 150 px plus a 10 px gap need 310 px. At a high GUI
+		// scale on a small window the screen is narrower than that, and the
+		// columns ran off both edges (the left one off-screen entirely).
+		// Shrink the columns to fit instead of overflowing.
 		int gap = 10;
+		int colW = Math.min(150, Math.max(40, (this.width - gap - 8) / 2));
+		this.colW = colW;
 		int x0 = (this.width - (colW * 2 + gap)) / 2;
 		int x1 = x0 + colW + gap;
 		boolean tiny = this.height < 320;
@@ -84,8 +88,9 @@ public class HermesConfigScreen extends Screen {
 
 		// Section tabs under the logo; the current one is greyed out.
 		// On tiny screens the logo is skipped and the tabs move up.
-		int tabW = 73;
 		int tabGap = 6;
+		int tabW = Math.min(73, Math.max(30,
+				(this.width - tabGap * (Tab.values().length - 1) - 8) / Tab.values().length));
 		int tabY = tiny ? 30 : 52;
 		int tx = (this.width - (tabW * Tab.values().length + tabGap * (Tab.values().length - 1))) / 2;
 		for (Tab t : Tab.values()) {
@@ -465,11 +470,9 @@ public class HermesConfigScreen extends Screen {
 			this.onChange.accept(this.currentValue());
 		}
 
-		@Override
-		protected void setValue(double value) {
-			super.setValue(value);
-			this.applyValue();
-		}
+		// No setValue override: AbstractSliderButton.setValue already calls
+		// applyValue() whenever the value actually changes (verified in the
+		// 26.3 bytecode), so the old override applied every drag twice.
 
 		@Override
 		protected void updateMessage() {

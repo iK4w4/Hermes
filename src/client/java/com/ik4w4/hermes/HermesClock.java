@@ -14,8 +14,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
  * real elapsed frame time (nanoTime deltas), never quantised to ticks.
  */
 public final class HermesClock {
-	public static final double DAY_TICKS = 24000.0;
-	public static final double TICKS_PER_SECOND = 20.0;
+	public static final double DAY_TICKS = HermesClockMath.DAY_TICKS;
+	public static final double TICKS_PER_SECOND = HermesClockMath.TICKS_PER_SECOND;
 
 	private double serverTime; // fractional ticks, re-anchored every game tick
 	// The moment the freeze holds: while frozen, every frame re-pins
@@ -355,7 +355,7 @@ public final class HermesClock {
 	}
 
 	private static double smoothstep01(double t) {
-		return t * t * (3.0 - 2.0 * t);
+		return HermesClockMath.smoothstep01(t);
 	}
 
 	/**
@@ -737,27 +737,19 @@ public final class HermesClock {
 	 * resync forever — t stays NaN and nothing ever lands. Fall
 	 * back to a sane half-second instead. */
 	private static double saneDuration(double seconds) {
-		return Double.isFinite(seconds) && seconds > 0.0 ? Math.max(0.05, seconds) : 0.5;
+		return HermesClockMath.saneDuration(seconds);
 	}
 
 	private void normaliseOffset() {
-		this.offset = ((this.offset + 12000.0) % DAY_TICKS + DAY_TICKS) % DAY_TICKS - 12000.0;
-		if (this.offset == -12000.0) {
-			this.offset = 12000.0;
-		}
+		this.offset = HermesClockMath.normaliseOffset(this.offset);
 	}
 
-
-
 	private static double easeInOutCubic(double t) {
-		return t < 0.5 ? 4.0 * t * t * t : 1.0 - Math.pow(-2.0 * t + 2.0, 3.0) / 2.0;
+		return HermesClockMath.easeInOutCubic(t);
 	}
 
 	/** Visual time of day as HH:MM (dayTime 0 = 06:00, 6000 = 12:00). */
 	public static String formatTime(double visualTime) {
-		long t = Math.floorMod((long) Math.floor(visualTime), 24000L);
-		int hours = (int) ((t / 1000 + 6) % 24);
-		int minutes = (int) ((t % 1000) * 60 / 1000);
-		return String.format("%02d:%02d", hours, minutes);
+		return HermesClockMath.formatTime(visualTime);
 	}
 }

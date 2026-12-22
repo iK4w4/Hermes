@@ -117,6 +117,11 @@ public class HermesMod implements ClientModInitializer {
 				activeWheel = null;
 				pendingWheelOpen = false;
 				middleState = MB_IDLE;
+				// A scrub in flight when the world changed must not leave
+				// lastScrubDir set: the next frame would read the drop to 0
+				// as a real release, arm freeze-after-settle on the freshly
+				// reset clock, and freeze the NEW world's sky at real time.
+				lastScrubDir = 0;
 				// The physical truth, not a forced false: the release
 				// edge is read off this, and a hold carried through
 				// the load must not produce a phantom release (its
@@ -230,10 +235,25 @@ public class HermesMod implements ClientModInitializer {
 	 * the first tick to the real release.
 	 */
 	public static boolean wheelKeyDown() {
-		if (wheelKey == null) {
+		return keyMappingDown(wheelKey);
+	}
+
+	/**
+	 * A binding's PHYSICAL held state, whatever it is bound to. Shared by
+	 * the wheel key and the two scrub keys: {@code Gui.setScreen} calls
+	 * {@code KeyMapping.releaseAll()}, so {@code KeyMapping.isDown()} reads
+	 * "released" for the rest of any hold that opens a screen — an arrow
+	 * held through a screen change (the wheel, the settings screen, a
+	 * disconnect) came back as a fresh press and scrubbed again from zero.
+	 *
+	 * <p>SDL keyboard state and the MouseHandler's button fields are the
+	 * hardware truth; no screen open touches them.
+	 */
+	private static boolean keyMappingDown(KeyMapping mapping) {
+		if (mapping == null) {
 			return false;
 		}
-		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(wheelKey);
+		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(mapping);
 		if (bound.getType() == InputConstants.Type.KEYBOARD
 				&& bound.getValue() >= 0 && bound.getValue() < 512) {
 			// 26.3 keyboard values are SDL scancodes; isKeyDown
@@ -254,10 +274,10 @@ public class HermesMod implements ClientModInitializer {
 				case 2 -> mouse.isMiddlePressed();
 				case 3, 4 -> (SDLMouse.SDL_GetMouseState(MOUSE_STATE_X, MOUSE_STATE_Y)
 						& (1 << bound.getValue())) != 0;
-				default -> wheelKey.isDown();
+				default -> mapping.isDown();
 			};
 		}
-		return wheelKey.isDown();
+		return mapping.isDown();
 	}
 
 	/** True while the wheel key is bound to the middle mouse button —
@@ -350,8 +370,8 @@ public class HermesMod implements ClientModInitializer {
 	public static void onFrame() {
 		Minecraft client = Minecraft.getInstance();
 		int dir = 0;
-		boolean fwd = scrubForwardKey != null && scrubForwardKey.isDown();
-		boolean back = scrubBackKey != null && scrubBackKey.isDown();
+		boolean fwd = keyMappingDown(scrubForwardKey);
+		boolean back = keyMappingDown(scrubBackKey);
 		if (client.level == null || client.player == null || screenOpen) {
 			// A scrub ended by a screen opening mid-hold settles
 			// exactly like a release — freeze-after-settle included —
