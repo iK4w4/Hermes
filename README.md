@@ -32,7 +32,7 @@
 | Place | Version | Status |
 | --- | --- | --- |
 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hermes-time) | **0.2.0** | Live |
-| [GitHub Releases](https://github.com/iK4w4/Hermes/releases) | 0.1.0 | Live |
+| [GitHub Releases](https://github.com/iK4w4/Hermes/releases/tag/0.2.0) | **0.2.0** | Live |
 | Modrinth | — | In review |
 
 Put the jar in your `mods` folder. You also need Fabric API.
@@ -78,8 +78,7 @@ Put the jar in the mods folder. That is the whole install. OpenGL and Vulkan bot
 
 | Hermes | Minecraft | Loader | Notes |
 | --- | --- | --- | --- |
-| **0.2.0** | 26.3 | Fabric | Current, on CurseForge |
-| 0.1.0 | 26.3 | Fabric | On GitHub |
+| **0.2.0** | 26.3 | Fabric | Current, on CurseForge and GitHub |
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
