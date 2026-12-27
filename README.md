@@ -11,17 +11,17 @@
 </p>
 
 <p align="center">
-  <a href="https://www.curseforge.com/minecraft/mc-mods/hermes-time"><img src="https://img.shields.io/badge/CurseForge-Hermes_0.2.0-F16436?logo=curseforge&logoColor=white" alt="CurseForge"></a>
-  <a href="https://github.com/iK4w4/Hermes/releases"><img src="https://img.shields.io/badge/GitHub-Releases-181717?logo=github&logoColor=white" alt="GitHub Releases"></a>
-  <img src="https://img.shields.io/badge/Minecraft-26.3_·_Fabric-333" alt="Minecraft 26.3 Fabric">
-  <img src="https://img.shields.io/badge/Java-25-007ec6" alt="Java 25">
-  <img src="https://img.shields.io/badge/license-CC0_1.0-333" alt="CC0 1.0">
+  <a href="https://www.curseforge.com/minecraft/mc-mods/hermes-time"><img align="absmiddle" src="https://flat.badgen.net/badge/CurseForge/Hermes%200.2.0/F16436?icon=curseforge" alt="CurseForge"></a>
+  <a href="https://github.com/iK4w4/Hermes/releases"><img align="absmiddle" src="https://flat.badgen.net/badge/GitHub/Releases/181717?icon=github" alt="GitHub Releases"></a>
+  <img align="absmiddle" src="https://flat.badgen.net/badge/Minecraft/26.3%20%C2%B7%20Fabric/333" alt="Minecraft 26.3 Fabric">
+  <img align="absmiddle" src="https://flat.badgen.net/badge/Java/25/007ec6" alt="Java 25">
+  <img align="absmiddle" src="https://flat.badgen.net/badge/license/CC0%201.0/333" alt="CC0 1.0">
 </p>
 
 <p align="center">
-  <a href="https://t.me/AskKawaBot"><img src="https://img.shields.io/badge/Support-@AskKawaBot-26A5E4?logo=telegram&logoColor=white" alt="Support"></a>
-  <a href="https://www.youtube.com/@iK4w4"><img src="https://img.shields.io/badge/YouTube-@iK4w4-FF0000?logo=youtube&logoColor=white" alt="YouTube"></a>
-  <a href="https://github.com/iK4w4"><img src="https://img.shields.io/badge/GitHub-@iK4w4-181717?logo=github&logoColor=white" alt="GitHub"></a>
+  <a href="https://t.me/AskKawaBot"><img align="absmiddle" src="https://flat.badgen.net/badge/Support/%40AskKawaBot/26A5E4?icon=telegram" alt="Support"></a>
+  <a href="https://www.youtube.com/@iK4w4"><img align="absmiddle" src="https://flat.badgen.net/badge/YouTube/%40iK4w4/FF0000?icon=youtube" alt="YouTube"></a>
+  <a href="https://github.com/iK4w4"><img align="absmiddle" src="https://flat.badgen.net/badge/GitHub/%40iK4w4/181717?icon=github" alt="GitHub"></a>
 </p>
 
 > [!NOTE]
